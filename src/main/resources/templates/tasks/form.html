@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${task.id} ? 'Modifier Tâche' : 'Nouvelle Tâche'">Tâche</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <style>
+        body {
+            background-color: #F8F9FA;
+            color: #212529;
+        }
+        .navbar {
+            background-color: #007BFF;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .nav-link, .navbar-brand {
+            color: white !important;
+        }
+        .nav-link:hover {
+            color: #E5E7EB !important;
+        }
+        .container {
+            max-width: 800px;
+            margin-top: 2rem;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            background-color: white;
+        }
+        .btn-primary {
+            background-color: #007BFF;
+            border-color: #007BFF;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-secondary {
+            background-color: #6C757D;
+            border-color: #6C757D;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #5a6268;
+        }
+        .form-label {
+            font-weight: 500;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #007BFF;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+        }
+        .invalid-feedback {
+            display: none;
+        }
+        .form-control:invalid + .invalid-feedback, .form-select:invalid + .invalid-feedback {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <nav class="navbar navbar-expand-lg shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">TaskManager</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/tasks}">Tâches</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/users}">Utilisateurs</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="container mt-4">
+        <div class="card p-4">
+            <h1 class="mb-4" th:text="${task.id} ? 'Modifier Tâche' : 'Nouvelle Tâche'"></h1>
+            <form th:object="${task}" th:action="@{/tasks}" method="post">
+                <input type="hidden" th:field="*{id}"/>
+                <div class="mb-3">
+                    <label for="title" class="form-label">Titre</label>
+                    <input type="text" id="title" th:field="*{title}" class="form-control" 
+                           placeholder="Entrez le titre de la tâche" required/>
+                    <div class="invalid-feedback">
+                        Veuillez entrer un titre.
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" th:field="*{description}" class="form-control" 
+                              placeholder="Entrez une description (optionnel)" rows="4"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="completed" class="form-label">Complétée</label>
+                    <input type="checkbox" id="completed" th:field="*{completed}" class="form-check-input"/>
+                </div>
+                <div class="mb-3">
+                    <label for="userId" class="form-label">Utilisateur</label>
+                    <select id="userId" name="userId" class="form-select" required>
+                        <option th:each="user : ${users}" 
+                                th:value="${user.id}" 
+                                th:text="${user.username} + ' (' + (${user.email} ?: 'Sans email') + ')'"
+                                th:selected="${task.user != null and task.user.id == user.id}"></option>
+                    </select>
+                    <div th:if="${users.isEmpty()}" class="invalid-feedback d-block">
+                        Aucun utilisateur disponible. Veuillez créer un utilisateur d'abord.
+                    </div>
+                    <div class="invalid-feedback">
+                        Veuillez sélectionner un utilisateur.
+                    </div>
+                    <small class="form-text text-muted">
+                        Sélectionnez un utilisateur existant pour assigner la tâche.
+                    </small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a th:href="@{/tasks}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
